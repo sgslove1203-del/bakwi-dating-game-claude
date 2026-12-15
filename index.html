@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>바퀴의 이사 온 첫 여름</title>
+<meta name="claude:search" content="검은 고양이 집배원이 주인공인 연애 시뮬레이션(미연시) 웹게임. 바닷가 마을에서 닷새 동안 배달할 곳을 골라 사자, 시바견, 여우, 늑대 남주와 대화하고 선택지로 호감도를 올려 불꽃축제 엔딩을 본다. 파스텔 톤 비주얼노벨 화면에 동물 캐릭터 일러스트가 나온다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--pink:#ff6f91;--deep:#2b1c3d;--ink:#2b2233;--cream:#fff8f1}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#1b1228;color:var(--ink);font:16px/1.6 "Gowun Dodum",system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+button{font:inherit;cursor:pointer}
+h1,h2,.jua{font-family:"Jua","Gowun Dodum",sans-serif;font-weight:400}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#stage{position:relative;width:100%;max-width:980px;height:100dvh;max-height:820px;margin:0 auto;overflow:hidden;background:#000}
+@media(min-height:830px){#stage{top:50%;transform:translateY(-50%)}}
+#bg{position:absolute;inset:0;transition:background .6s}
+#fx{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#fx.rain{background:repeating-linear-gradient(105deg,transparent 0 14px,rgba(255,255,255,.28) 14px 15px,transparent 15px 34px);background-size:200px 200px;animation:rain .35s linear infinite}
+@keyframes rain{to{background-position:-40px 200px}}
+.p{position:absolute;width:6px;height:6px;border-radius:50%;animation:burst 1.4s ease-out forwards}
+@keyframes burst{0%{transform:translate(0,0);opacity:1}100%{transform:translate(var(--dx),var(--dy));opacity:0}}
+#char{position:absolute;inset:0;transition:opacity .5s,filter .4s;opacity:0;pointer-events:none;overflow:hidden}
+#char img{position:absolute;transition:transform 6s ease-out,filter .4s}
+#char .bl{inset:-30px;width:calc(100% + 60px);height:calc(100% + 60px);object-fit:cover;filter:blur(22px) brightness(.75)}
+#char .fg{left:50%;top:0;bottom:100px;height:calc(100% - 100px);max-width:100%;aspect-ratio:3/4;object-fit:cover;object-position:50% 0;transform:translateX(-50%);box-shadow:0 0 60px rgba(0,0,0,.45);-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+#char.on{opacity:1}
+#char.dim .bl{filter:blur(22px) brightness(.6)}
+#char.dim .fg{filter:brightness(.82)}
+#char::after{content:"";position:absolute;inset:0;transition:background .4s;background:linear-gradient(transparent 55%,rgba(20,10,30,.55))}
+#char.e-b::after{background:radial-gradient(circle at 50% 35%,transparent 30%,rgba(255,90,140,.35)),linear-gradient(transparent 55%,rgba(60,10,40,.55))}
+#char.e-sad .fg{filter:saturate(.45) brightness(.85)}
+#char.e-a{animation:shake .4s}
+#char.e-s{animation:hop .4s}
+@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+@keyframes hop{40%{transform:translateY(-8px)}}
+#tint{position:absolute;inset:0;pointer-events:none;transition:background .6s;z-index:1}
+#tint.sunset{background:rgba(255,120,60,.28);mix-blend-mode:multiply}
+#tint.night{background:rgba(20,30,90,.5);mix-blend-mode:multiply}
+#tint.storm{background:rgba(60,70,90,.45)}
+#tint.festival{background:rgba(15,15,60,.5);mix-blend-mode:multiply}
+#fx{z-index:2}
+#hud{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:center;pointer-events:none;z-index:5}
+#hud span{background:rgba(43,28,61,.75);color:#fff;padding:4px 14px;border-radius:99px;font-family:Jua;font-size:15px}
+#hud button{pointer-events:auto;background:rgba(255,255,255,.85);border:0;border-radius:99px;padding:6px 14px;font-family:Jua;color:var(--deep);min-height:36px}
+</style>
+<div id="stage">
+<div id="bg"></div>
+<div id="char"></div>
+<div id="tint"></div>
+<div id="fx"></div>
+<div id="hud"><span id="dayTag">DAY 1</span><button id="loveBtn">♥ 호감도</button></div>
+
+<style>
+#box{z-index:4;position:absolute;left:12px;right:12px;bottom:12px;min-height:132px;background:rgba(255,250,246,.93);border-radius:22px;padding:30px 22px 18px;box-shadow:0 8px 30px rgba(0,0,0,.3);border:3px solid #ffd3de;cursor:pointer;display:none;z-index:4}
+#box.me{padding-left:118px}
+#ava{position:absolute;left:16px;top:22px;width:88px;height:88px;border-radius:50%;object-fit:cover;border:4px solid #ffb3c6;display:none;background:#222}
+#box.me #ava{display:block}
+#name{position:absolute;top:-17px;left:22px;padding:3px 18px;border-radius:99px;color:#fff;font-family:Jua;font-size:18px;background:var(--pink);display:none}
+#box.me #name{left:118px}
+#text{font-size:17px;white-space:pre-wrap;min-height:3.2em}
+#box.nar #text{color:#5d4f6b;font-style:italic}
+#more{position:absolute;right:18px;bottom:10px;color:var(--pink);animation:bob 1s infinite;font-size:14px}
+@keyframes bob{50%{transform:translateY(4px)}}
+#choices{position:absolute;inset:0;display:none;background:linear-gradient(transparent 35%,rgba(20,10,30,.55));flex-direction:column;justify-content:flex-end;align-items:center;gap:12px;padding:20px 20px 170px;z-index:6}
+#choices button{width:min(560px,100%);background:rgba(255,255,255,.95);border:3px solid #ffb3c6;border-radius:18px;padding:14px 18px;font-size:16px;color:var(--deep);box-shadow:0 6px 18px rgba(0,0,0,.25);transition:transform .15s,background .15s}
+#choices button:hover,#choices button:focus-visible{background:#ffe4ec;transform:scale(1.02);outline:none}
+.heartpop{position:absolute;left:50%;top:38%;transform:translateX(-50%);font-family:Jua;font-size:30px;color:#ff4f7b;text-shadow:0 2px 0 #fff,0 0 12px #fff;animation:hp 1.3s ease-out forwards;z-index:8;pointer-events:none}
+@keyframes hp{0%{opacity:0;transform:translate(-50%,10px) scale(.6)}20%{opacity:1;transform:translate(-50%,0) scale(1.1)}100%{opacity:0;transform:translate(-50%,-70px)}}
+</style>
+<div id="box"><img id="ava" src="baekwi_face.jpg" alt="바퀴"><div id="name"></div><div id="text"></div><div id="more">▼</div></div>
+<div id="choices"></div>
+
+<style>
+.ov{position:absolute;inset:0;z-index:10;display:none;overflow-y:auto}
+.ov.show{display:block}
+#title{background:radial-gradient(circle at 50% 30%,#ffe1ea 0,#ffb7c9 45%,#d77ea8 100%);text-align:center;padding:40px 18px}
+#title .hero{position:relative;display:inline-block}
+#title .real{position:absolute;right:-34px;bottom:-6px;margin:0;transform:rotate(8deg);background:#fff;padding:5px 5px 2px;border-radius:6px;box-shadow:0 6px 14px rgba(120,20,60,.3)}
+#title .real img{display:block;width:68px;height:68px;object-fit:cover;border-radius:3px}
+#title .real figcaption{font-size:11px;color:#6b2142}
+#title .photo{display:block;width:min(210px,46vw);aspect-ratio:1;border-radius:50%;object-fit:cover;border:8px solid #fff;box-shadow:0 0 0 6px #ff6f91,0 18px 40px rgba(120,20,60,.35);margin-top:4vh;animation:float 3s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-8px)}}
+#title h1{font-size:clamp(32px,7vw,52px);line-height:1.1;color:#fff;margin:22px 0 6px;text-shadow:0 3px 0 #e0507a,0 6px 18px rgba(120,20,60,.4)}
+#title p.sub{color:#6b2142;margin:0 0 18px;font-size:17px}
+.lineup{display:flex;justify-content:center;gap:8px;margin:0 auto 14px;max-width:520px}
+.lineup div{flex:1;max-width:110px;aspect-ratio:3/4;border-radius:14px;overflow:hidden;border:3px solid #fff;box-shadow:0 6px 16px rgba(120,20,60,.3)}
+.lineup img{width:100%;height:100%;object-fit:cover;object-position:50% 15%}
+.btn{background:var(--pink);color:#fff;border:0;border-radius:99px;padding:12px 34px;font-family:Jua;font-size:20px;box-shadow:0 5px 0 #c43c64;margin:6px;min-height:48px}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #c43c64}
+.btn.ghost{background:#fff;color:var(--pink);box-shadow:0 5px 0 #f0a8bd}
+.coll{margin-top:14px;color:#6b2142;font-size:14px}
+.coll b{display:inline-block;margin:2px;padding:2px 10px;border-radius:99px;background:rgba(255,255,255,.6);font-weight:400}
+.coll b.got{background:#fff;color:var(--pink)}
+</style>
+<div id="title" class="ov show">
+<div class="hero"><img class="photo" src="baekwi_face.jpg" alt="바퀴"><figure class="real"><img src="baekwi.jpg" alt="실제 고양이 바퀴"><figcaption>진짜 바퀴</figcaption></figure></div>
+<h1>바퀴의 이사 온<br>첫 여름 ♡</h1>
+<p class="sub">바닷가 마을로 이사 온 까만 고양이와 여섯 이웃의 한 여름</p>
+<div class="lineup" id="lineup"></div>
+<button class="btn" id="startBtn">게임 시작</button>
+<button class="btn ghost" id="castBtn">등장인물</button>
+<div class="coll" id="coll"></div>
+</div>
+
+<style>
+#map{background:linear-gradient(180deg,#bfe7ff,#fff1e0);padding:60px 16px 24px}
+#map h2,#cast h2{text-align:center;margin:0 0 4px;font-size:30px;color:var(--deep)}
+#map .hint,#cast .hint{text-align:center;margin:0 0 16px;color:#6c5a7a}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;max-width:900px;margin:0 auto}
+.card{background:#fff;border:0;border-radius:22px;padding:12px 12px 14px;text-align:center;box-shadow:0 6px 18px rgba(60,30,80,.15);border-top:8px solid var(--c);transition:transform .15s}
+.card:hover:not(:disabled),.card:focus-visible{transform:translateY(-4px)}
+.card:disabled{opacity:.5;cursor:default}
+.card .pic{height:190px;margin:-12px -12px 6px;border-radius:14px 14px 0 0;overflow:hidden}
+.card .pic img{width:100%;height:100%;object-fit:cover;object-position:50% 15%}
+.card h3{font-family:Jua;font-weight:400;font-size:22px;margin:4px 0 0;color:var(--deep)}
+.card .sp{font-size:13px;color:#8a7898}
+.card .loc{font-size:14px;margin:4px 0;color:#4a3d57}
+.card .tag{display:inline-block;font-size:13px;background:#fff0f4;color:#c43c64;padding:2px 10px;border-radius:99px}
+.hearts{margin-top:6px;letter-spacing:2px;color:#ff4f7b;font-size:17px}
+.hearts i{color:#e6dbe8;font-style:normal}
+#cast{background:linear-gradient(180deg,#ffe8ef,#fff8f1);padding:40px 16px 24px}
+#cast .card{text-align:left}
+#cast .card .pic{text-align:center}
+#cast .card p{font-size:14px;margin:8px 0 0;color:#4a3d57}
+.back{display:block;margin:18px auto 0}
+</style>
+<div id="map" class="ov"><h2 id="mapTitle">DAY 1</h2><p class="hint" id="mapHint">오늘은 누구를 만나러 갈까?</p><div class="cards" id="mapCards"></div></div>
+<div id="cast" class="ov"><h2>등장인물</h2><p class="hint">바퀴의 새 동네, 물결마을 사람들</p><div class="cards" id="castCards"></div><button class="btn back" id="castBack">돌아가기</button></div>
+
+<style>
+#daycard{background:#2b1c3d;color:#fff;display:none;place-items:center;text-align:center}
+#daycard.show{display:grid}
+#daycard h2{font-size:56px;margin:0;color:#ffd3de;animation:fadein .8s}
+#daycard p{margin:0;font-size:18px;opacity:.85}
+@keyframes fadein{from{opacity:0;transform:scale(.9)}}
+#ending{background:radial-gradient(circle at 50% 40%,#fff0f5,#ffc2d4 60%,#e48ab0);text-align:center;padding:36px 16px}
+#ending .cg{position:relative;height:min(46vh,360px);display:flex;justify-content:center;align-items:flex-end;gap:0;margin:10px auto 0;max-width:560px}
+#ending .cg .guy{height:100%;aspect-ratio:3/4;border-radius:22px;overflow:hidden;border:6px solid #fff;box-shadow:0 14px 34px rgba(120,20,60,.35)}
+#ending .cg .guy img{width:100%;height:100%;object-fit:cover;object-position:50% 15%}
+#ending .cg img{width:min(150px,30vw);aspect-ratio:1;border-radius:50%;object-fit:cover;border:6px solid #fff;box-shadow:0 0 0 4px #ff6f91;margin-left:-30px;margin-bottom:10px}
+#ending .cg.solo>img{width:min(120px,26vw)}
+#ending .lbl{font-family:Jua;color:#c43c64;font-size:18px;margin:16px 0 0}
+#ending h2{font-size:clamp(28px,6vw,42px);margin:2px 0 8px;color:#6b2142}
+#ending p{max-width:460px;margin:0 auto 16px;color:#6b2142}
+.fh{position:absolute;color:#ff6f91;animation:up 4s linear infinite;font-size:22px;opacity:.8}
+@keyframes up{from{transform:translateY(0);opacity:0}15%{opacity:.9}to{transform:translateY(-320px);opacity:0}}
+#lovePanel{position:absolute;top:56px;right:12px;background:#fff;border-radius:18px;padding:12px 16px;box-shadow:0 8px 24px rgba(0,0,0,.3);z-index:9;display:none;min-width:210px}
+#lovePanel.show{display:block}
+#lovePanel div{display:flex;justify-content:space-between;gap:12px;font-size:15px}
+</style>
+<div id="daycard" class="ov"><div><h2 id="dcT">DAY 1</h2><p id="dcS"></p></div></div>
+<div id="ending" class="ov"></div>
+<div id="lovePanel"></div>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const CH={
+ haru:{name:'맥스',sp:'시바견',loc:'옆집 · 해변 서핑샵',tag:'해맑은 직진 댕댕이',color:'#f28a2e',bio:'바퀴네 옆집에 사는 서핑 강사. 이삿날 제일 먼저 달려와 짐을 날라주고, 동네 투어까지 자청한다. 반가움을 숨길 줄 모르지만, 웃음 뒤에 오래된 외로움이 있다.'},
+ leo:{name:'레오',sp:'사자',loc:'언덕 위 호텔 「골든 메인」',tag:'오만한 츤데레 건물주',color:'#d39a12',bio:'바퀴가 사는 건물의 주인이자 리조트 대표. "직접 오지 마"라더니 고장 난 창문은 소매 걷고 직접 고친다. 호텔 뒤편에선 몰래 아기 길고양이들에게 연어를 나눠준다.'},
+ eunho:{name:'루카',sp:'여우',loc:'골목 꽃집 「여우비」',tag:'능글맞은 플러팅 장인',color:'#e0603a',bio:'꽃집 사장이자 동네 소문의 중심. 빈 집에 어울리는 화분과 이웃들의 비밀을 알려준다. 가벼운 척은, 여름만 있다 떠나는 사람들에게 지쳐서.'},
+ seojin:{name:'엘리엇',sp:'늑대',loc:'등대 도서관',tag:'과묵한 문학 늑대',color:'#5f9fd6',bio:'등대지기 겸 사서. 새 이웃에게 손으로 그린 동네 지도를 건넨다. 말수 적은 대신, 하고 싶은 말은 전부 보내지 못한 편지에 쓴다.'},
+ taeo:{name:'브루노',sp:'호랑이',loc:'항구 어시장',tag:'무뚝뚝한 상남자 선장',color:'#c9541a',bio:'30년 경력의 어선 선장. 생선 고르는 법부터 이 마을 바다 날씨까지 알려준다. 투박한 말투와 달리, 혼자 사는 새 이웃 문 앞에 매일 몰래 생선을 두고 간다.'},
+ doyun:{name:'노아',sp:'레서판다',loc:'바닷가 카페 「구름」',tag:'수줍은 연하 바리스타',color:'#a8553a',bio:'2년 전 이 마을로 먼저 이사 온 바리스타. 낯선 동네의 첫 단골 자리를 만들어주고 싶어 창가에 예약석을 둔다. 긴장하면 컵을 깬다.'}
+};
+const IDS=['haru','leo','eunho','seojin','taeo','doyun'];
+const NPCS={'거북 할머니':'turtle'};
+const IMG=id=>id==='baekwi'?'baekwi_char':id;
+const NM=id=>id==='baekwi'?'바퀴':id==='turtle'?'거북 할머니':CH[id].name;
+
+/* ---------- 초상화 ---------- */
+const portrait=id=>`<img src="${id}.jpg" alt="${CH[id].name}">`;
+/* ---------- 배경 ---------- */
+const BG={
+ post:'radial-gradient(circle at 20% 25%,#fff7d6 0 60px,transparent 62px),linear-gradient(#f7e3c3,#efd2a6 62%,#b9875a 62%,#9c6e44)',
+ beach:'radial-gradient(circle at 80% 16%,#fff7c2 0 44px,#fff7c255 46px,transparent 70px),linear-gradient(180deg,#8fd3ff 0%,#d6f1ff 44%,#3aa6d9 44%,#2b8fc4 60%,#f3dfae 60%,#e9cf93 100%)',
+ sunset:'radial-gradient(circle at 50% 46%,#ffe08a 0 50px,transparent 52px),linear-gradient(180deg,#5b3b8c 0%,#e8758a 32%,#ffb46b 46%,#d9706a 46%,#7a4a7a 62%,#d9b98a 62%,#b89a70)',
+ hotel:'radial-gradient(ellipse at 50% 20%,#ffe9a8 0 70px,transparent 140px),linear-gradient(180deg,#3a2650,#6a4580 52%,#c99a5b 52%,#8c6a3c)',
+ alley:'linear-gradient(90deg,transparent 0 70%,#00000022 70%),linear-gradient(#4a5a70,#7a8a9c 58%,#55595f 58%,#3c3f44)',
+ roof:'radial-gradient(1.5px 1.5px at 20% 20%,#fff,transparent),radial-gradient(1.5px 1.5px at 70% 12%,#fff,transparent),radial-gradient(2px 2px at 45% 30%,#fff,transparent),radial-gradient(1.5px 1.5px at 85% 35%,#fff,transparent),radial-gradient(circle at 78% 18%,#fffbe0 0 26px,transparent 28px),linear-gradient(#0c1030,#2a2f6b 62%,#f2b84b 62.5%,#3a2f5a 66%,#1a1d3a)',
+ flower:'radial-gradient(circle at 15% 70%,#ff9ab5 0 28px,transparent 30px),radial-gradient(circle at 85% 72%,#ffd23f 0 26px,transparent 28px),radial-gradient(circle at 70% 64%,#ffb3c6 0 22px,transparent 24px),linear-gradient(#ffe6ec,#fbd3dc 58%,#9ccf9f 58%,#6fae78)',
+ flowernight:'radial-gradient(circle at 50% 30%,#ffcf7a55 0 60px,transparent 160px),linear-gradient(#2c2340,#4a3560 58%,#3a5a45 58%,#2a4232)',
+ light:'repeating-linear-gradient(90deg,#b98b5e 0 70px,#a3784f 70px 74px),linear-gradient(#000,#000)',
+ lightnight:'conic-gradient(from 250deg at 50% 18%,transparent 0 30deg,#fff6c055 30deg 46deg,transparent 46deg),radial-gradient(1.5px 1.5px at 15% 25%,#fff,transparent),radial-gradient(1.5px 1.5px at 80% 15%,#fff,transparent),radial-gradient(2px 2px at 60% 40%,#fff,transparent),linear-gradient(#0b1430,#1d2b55 70%,#0a1022 70%)',
+ storm:'linear-gradient(#3a4250,#5b6474 58%,#4a3f35 58%,#2e2722)',
+ town:'radial-gradient(circle at 80% 15%,#fff7c2 0 40px,transparent 60px),linear-gradient(#9fdcff,#d6f1ff 45%,#f2c9a0 45%,#d99a6c)',
+ harbor:'linear-gradient(#cfe0ea,#f4e3c8 45%,#5d8aa6 45%,#3e6a86)',
+ harborEve:'linear-gradient(#3a3560,#a65a6a 45%,#2c3d58 45%,#1d2a40)',
+ boat:'radial-gradient(circle at 50% 46%,#ffe08a 0 40px,transparent 70px),linear-gradient(#f7b37a,#ffd9a0 46%,#3c7aa0 46%,#245a7a)',
+ cafe:'linear-gradient(#f6e8d4,#efd8b8 60%,#a77c55 60%,#8a6240)',
+ cafeNight:'linear-gradient(#2d2438,#4a3a52 60%,#5a4232 60%,#3c2c22)',
+ festival:'radial-gradient(1.5px 1.5px at 10% 20%,#fff,transparent),radial-gradient(1.5px 1.5px at 90% 30%,#fff,transparent),radial-gradient(1.5px 1.5px at 35% 10%,#fff,transparent),linear-gradient(#070b24,#1a1d4a 64%,#ff9f5a 64.3%,#0d2a3f 66%,#081a28)'
+};
+BG.light='linear-gradient(#e9dcc6 0 20%,transparent 20%),'+BG.light.replace(',linear-gradient(#000,#000)',',linear-gradient(#000,#000)');
+BG.light='radial-gradient(ellipse at 50% 0,#fff4d0 0,transparent 60%),linear-gradient(180deg,#e9dcc6 0 18%,transparent 18% 60%,#7a5a3c 60%),repeating-linear-gradient(90deg,#b98b5e 0 70px,#8f6a45 70px 76px)';
+let fwTimer=null;
+function setBg(k){
+ const [name,fx]=k.split(' ');
+ $('#bg').style.background=BG[name];
+ $('#fx').className=fx==='rain'?'rain':'';
+ $('#tint').className={harborEve:'night',cafeNight:'night',boat:'sunset',sunset:'sunset',roof:'night',lightnight:'night',flowernight:'night',alley:'storm',storm:'storm',festival:'festival'}[name]||'';
+ clearInterval(fwTimer);$('#fx').innerHTML='';
+ if(name==='festival'){firework();fwTimer=setInterval(firework,1100)}
+}
+function firework(){
+ const fx=$('#fx'),x=10+Math.random()*80,y=8+Math.random()*35,hue=Math.random()*360;
+ for(let i=0;i<22;i++){const p=document.createElement('div'),a=i/22*Math.PI*2,r=60+Math.random()*40;p.className='p';p.style.cssText=`left:${x}%;top:${y}%;background:hsl(${hue+Math.random()*40},100%,70%);box-shadow:0 0 8px hsl(${hue},100%,70%);--dx:${Math.cos(a)*r}px;--dy:${Math.sin(a)*r}px`;fx.appendChild(p);setTimeout(()=>p.remove(),1500)}
+}
+
+/* ---------- 대본 ---------- */
+const N=t=>({t}),B=t=>({who:'me',t}),NPC=(n,t)=>({who:n,t});
+const sp=id=>(e,t)=>({who:id,e,t});
+const H=sp('haru'),L=sp('leo'),E=sp('eunho'),W=sp('seojin'),T=sp('taeo'),D=sp('doyun'),G=(e,t)=>({who:'거북 할머니',e,t});
+const bg=k=>({bg:k}),show=(id,e='n')=>({show:id,e}),hide={show:null};
+const Q=(...c)=>({choice:c}),op=(t,a,r)=>({t,a,r});
+
+const PRO=[bg('town'),hide,
+ N('여름. 바닷바람에 소금 냄새가 섞여 오는 작은 마을, 물결마을.'),
+ N('언덕길을 덜컹덜컹 올라온 이삿짐 트럭에서, 까만 고양이 한 마리가 내렸다. 윤기 나는 까만 털, 호박색 눈동자, 이마엔 하얀 잔털 한 줌.'),
+ show('baekwi','n'),
+ B('여기가... 물결마을.'),
+ B('(도시가 지겨워서 충동적으로 이사 오긴 했는데. ...딱히 기대하는 건 없어.)'),
+ N('전입 주소를 등록하러 들른 마을 우체국. 카운터 너머에서 동그란 안경이 반짝였다.'),
+ G('s','어머나, 새 얼굴이네! 언덕 위 하늘색 지붕 집으로 이사 온 아가씨지?'),
+ G('n','나는 이 우체국 국장이자 동네 반장, 거북 할머니란다. 이 마을 소식은 다 내 도장을 거쳐 가지. 호호.'),
+ B('...바퀴예요. 잘 부탁드려요.'),
+ G('s','바퀴라~ 이름도 귀엽네. 새 동네 적응하려면, 우리 마을 녀석들 도움 받는 게 최고야.'),
+ G('n','옆집 서핑샵 맥스, 네 집 건물주인 호텔 대표 레오, 골목 꽃집 루카, 등대 도서관 엘리엇이.'),
+ G('n','그리고 항구의 브루노 선장, 바닷가 카페 「구름」의 노아. 하나같이 인물이 훤~하지.'),
+ show('baekwi','a'),
+ B('(...인물이 훤한 게 적응이랑 무슨 상관이지.)'),
+ G('s','여름 끝엔 불꽃축제가 있단다. 그때 누구 옆에 있을지는... 바퀴 하기 나름이고. 호호.'),
+ show('baekwi','s'),
+ B('...별로 관심 없어요.'),
+ N('바퀴는 새침하게 고개를 돌렸다. 하지만 꼬리 끝은 살짝, 물음표 모양으로 휘어 있었다.')
+];
+
+const EV={
+haru:[
+ [bg('beach'),hide,N('이삿짐 박스를 낑낑 옮기던 그때, 옆집 서핑샵에서 누군가 우다다 달려 나왔다.'),show('haru','s'),
+  H('s','어? 어어?! 옆집에 새 이웃 왔다! 안녕~!! 내가 들어줄게, 박스!'),
+  N('방금 바다에서 나온 듯한 시바견이 박스를 번쩍 들어 올렸다. 그리고—'),
+  H('n','나는 맥스! 옆집 살아! 반가워! ...아.'),
+  N('부르르르르. 털에 묻은 바닷물이 사방으로 튀었다. 박스에도, 바퀴의 얼굴에도.'),
+  B('......'),
+  H('sad','으아아 미안!! 나 기쁘면 몸이 먼저 털어져서...!'),
+  Q(op('"하악!! 이사 첫날부터 물벼락이라니!"',{haru:0},[H('sad','히잉... 진짜 미안해. 귀 내려간 거 보이지? 진심이야...'),N('축 처진 귀와 꼬리를 보니, 더 화내기도 어려웠다.')]),
+    op('"...괜찮아. 대신 다음엔 3미터 앞에서 털어."',{haru:2},[H('s','3미터! 외웠어! 너 착하구나~'),H('b','그, 그리고... 털 젖은 것도 예쁘다. 아, 이건 그냥 하는 말 아니고!')]),
+    op('(말없이 꼬리로 철썩)',{haru:1},[H('s','아얏! 헤헤, 꼬리 펀치 귀엽다~ 한 번 더 해줘!'),B('(이 녀석, 타격이 전혀 없잖아.)')])),
+  N('결국 맥스는 남은 박스를 전부 2층까지 옮겨주고, 젖은 박스는 자기 수건으로 하나하나 닦아주었다.'),
+  H('s','앞으로 심심하면 담 넘어서 불러! 나 귀 엄청 밝아! 내일도 놀러 올게!')],
+ [bg('beach'),show('haru','s'),N('아침부터 맥스가 바퀴네 대문 앞에서 꼬리를 프로펠러처럼 돌리고 있었다.'),
+  H('s','바퀴! 오늘은 "맥스의 물결마을 투어"야! 동네 지름길, 제일 맛있는 붕어빵집, 노을 명당까지 다 알려줄게!'),
+  N('투어의 마지막은 역시 해변이었다.'),
+  H('n','그리고 마지막 코스는... 서핑! 이 마을 사람이 되려면 파도 한 번은 타봐야지!'),
+  B('고양이한테 바다에 들어가자고...?'),
+  Q(op('"좋아. 대신 빠지면 네가 책임져."',{haru:2},[N('결국 바퀴는 세 번 빠졌고, 맥스는 세 번 다 바퀴를 번쩍 안아 올렸다.'),H('b','이제 너도 진짜 물결마을 주민이다! ...다, 다음에도 내가 계속 잡아줄게. 계속... 응.')]),
+    op('"서핑 말고 모래성 쌓자."',{haru:1},[H('s','오! 모래성! 나 땅 파는 거 진짜 잘해!'),N('맥스는 성 대신 바퀴 몸만 한 구덩이를 팠다. 이상하게, 들어가 앉으니 아늑했다.')]),
+    op('"됐어. 동네 구경은 충분해."',{haru:0},[H('sad','그렇구나... 그럼 내일은? 내일은 안 젖는 코스로 짤게!'),N('포기를 모르는 강아지였다.')]))],
+ [bg('sunset'),hide,N('해 질 녘, 바퀴는 텅 빈 서핑샵 앞에 혼자 앉아 있는 맥스를 발견했다.'),show('haru','n'),
+  H('n','아, 바퀴구나. ...헤헤, 오늘은 나 좀 조용하지?'),
+  H('sad','나 사실, 어릴 때 이 해변에 혼자 남겨졌었거든. 금방 데리러 온다고 했는데.'),
+  H('n','그래서 새로 온 애들 보면 꼭 먼저 달려가. 낯선 동네에서 혼자인 기분, 나 너무 잘 알거든.'),
+  Q(op('(말없이 옆에 붙어 앉아 꼬리를 감아준다)',{haru:2},[N('바퀴의 까만 꼬리가 맥스의 복슬한 꼬리에 살며시 감겼다.'),H('b','...따뜻하다. 너 이렇게 다정한 고양이였구나.'),H('s','바퀴. 너는 이 동네에서 안 떠나면 좋겠어.')]),
+    op('"덕분에 나는 이 동네가 덜 낯설어."',{haru:1},[H('s','진짜?! 헤헤, 그럼 성공이다! 내 이웃 적응 프로젝트!')]),
+    op('"꼬리 흔드는 거, 너무 쉽게 보여주지 마."',{haru:0},[H('sad','...그런가. 근데 난 이것밖에 몰라서.'),N('맥스는 조금 오래 바다를 바라보았다.')]))]
+],
+leo:[
+ [bg('hotel'),hide,N('바퀴의 새집은 리조트 「골든 메인」 소유의 건물이었다. 계약서에 마지막 서명을 하러 호텔 라운지에 들렀다.'),show('leo','n'),
+  L('n','세입자가 2분 늦었군. 이 호텔에선 2분이면 커피가 식는다.'),
+  N('금빛 갈기를 쓸어 넘긴 사자가 서명란에 펜을 굴렸다. 필체마저 거만했다.'),
+  L('n','레오다. 네가 사는 건물의 주인이지. 문제가 생기면 관리인한테 말해. 나한테 직접 오지 말고.'),
+  Q(op('"언덕 경사가 45도던데요. 엘리베이터라도 놔주시죠, 건물주님."',{leo:2},[L('a','...뭐?'),L('s','하. 나한테 말대꾸하는 세입자는 처음이군. 이름이 바퀴였나.'),B('외우실 필요는 없고요.'),L('b','...이미 외웠다.')]),
+    op('"네, 죄송합니다. 다음엔 일찍 올게요."',{leo:0},[L('n','그래, 그렇게 해.'),N('레오는 금세 흥미를 잃은 얼굴로 서류를 넘겼다.')]),
+    op('(서명만 하고 휙 돌아선다)',{leo:1},[L('a','이봐, 인사도 없이—'),N('등 뒤의 목소리는 화났다기보단, 조금 당황한 것 같았다.')]))],
+ [bg('alley'),hide,N('창문이 안 닫혀서 항의하러 가던 길. 호텔 뒤편 골목에서 익숙한 금빛 갈기를 발견했다.'),show('leo','b'),
+  L('b','천천히 먹어라. 누가 뺏어 먹는다고...'),
+  N('정장 차림의 사자가 쪼그려 앉아, 아기 길고양이 세 마리에게 연어를 나눠주고 있었다. 그것도 최고급 호텔 연어를.'),
+  L('a','!! ...너, 언제부터 거기 있었지.'),
+  Q(op('"건물주님, 의외로 다정하시네요?"',{leo:1},[L('a','다정한 게 아니라 재고 처리다. ...웃지 마.'),N('귀 끝이 빨개진 사자는 처음 봤다.')]),
+    op('(말없이 옆에 앉아 아기 고양이 털을 골라준다)',{leo:2},[N('아기 고양이들이 바퀴 쪽으로 쪼르르 몰려들었다.'),L('n','...같은 고양이라 그런가. 너한텐 금방 마음을 여는군.'),L('b','나도 좀... 그래 볼까 싶은데.')]),
+    op('"비밀로 해드릴게요. 대신 창문 좀 고쳐주세요."',{leo:2},[L('s','거래라. 좋아, 마음에 들어.'),N('다음 날 아침, 창문을 고치러 온 건 관리인이 아니라 정장 소매를 걷어붙인 레오 본인이었다.'),L('b','...관리인이 휴가다. 그렇게 알아둬.')]))],
+ [bg('roof'),hide,N('레오가 호텔 옥상으로 바퀴를 불렀다. 바퀴가 이사 온 동네의 불빛이 발아래 깔려 있었다.'),show('leo','n'),
+  L('n','저기 하늘색 지붕이 네 집이다. 여기서 보면 잘 보이지. ...가끔 확인했다. 불은 잘 켜지나.'),
+  L('sad','다들 나를 "대표님"이라고만 부르지. 아버지 호텔을 물려받은 오만한 사자. 이 마을에서 태어났는데도, 난 늘 이방인 같았다.'),
+  L('n','...그래서 네가 이 동네에 빨리 섞이는 게, 좀 부러웠다.'),
+  Q(op('"레오." (처음으로 이름을 부른다)',{leo:2},[L('b','...!'),L('b','한 번 더. ...아니, 됐다. 심장에 안 좋다.')]),
+    op('"갈기 무거우면 좀 자르세요. 시원하게."',{leo:1},[L('s','하하! 사자 갈기를 자르라고? 너는 정말...'),L('b','너랑 있으면 가벼워지는군.')]),
+    op('"건물주님도 힘든 게 있으시구나."',{leo:0},[L('n','...그래. "건물주님"도 힘들지.'),N('그 호칭에 레오의 꼬리가 조금 처졌다.')]))]
+],
+eunho:[
+ [bg('flower'),hide,N('텅 빈 새집이 허전해서 들른 골목 끝 꽃집 「여우비」. 문을 열자 풍경 소리와 함께 꽃향기가 밀려왔다.'),show('eunho','s'),
+  E('s','어서 와요. ...아, 소문의 까만 고양이 새 이웃이구나. 이 동네 소문은 다 꽃집을 거쳐 가거든.'),
+  E('n','집들이 화분 보러 왔어요? 빈 집엔 해가 잘 드는 애가 좋아.'),
+  E('s','음~ 까만 털엔 해바라기. 노란 눈동자랑 똑같은 색이네. 예쁘다.'),
+  Q(op('"그런 말, 손님마다 하시죠?"',{eunho:2},[E('a','어라, 들켰다.'),E('b','...근데 눈동자 얘기는 진짜야. 이건 처음 한 말이고.')]),
+    op('"고마워요!" (해바라기를 받는다)',{eunho:1},[E('s','귀엽네. 화분 시들면 데려와요. 내가 살려줄게.')]),
+    op('"꽃 말고 캣닢은 없어요?"',{eunho:2},[E('s','푸흡. 캣닢이라... 하하, 너 재밌다.'),E('n','다음에 올 때까지 키워놓을게. 너 전용으로.')]))],
+ [bg('flower rain'),hide,N('해가 쨍쨍한데 빗방울이 떨어졌다. 바퀴는 꽃집 처마 밑으로 뛰어들었다.'),show('eunho','s'),
+  E('s','여우비네. 알아? 해 뜬 날 오는 비는 여우가 시집가는 날이래.'),
+  E('n','비 그칠 때까지 동네 공부나 할까? 붕어빵집 할아버지는 단골한테만 팥 두 배, 거북 할머니는 생일 편지를 절대 안 까먹고...'),
+  E('n','그리고 꽃집 여우는, 새 이웃한테 유독 약하고.'),
+  E('b','아냐, 농담. ...반쯤. 꽃잎 점 쳐줄까? 좋아한다, 안 좋아한다...'),
+  Q(op('(같이 꽃잎을 뗀다) "...좋아한다, 안 좋아한다."',{eunho:1},[E('s','마지막 장은... "좋아한다". 누가 누굴 좋아하는지는 안 정했지만.')]),
+    op('"꽃잎 개수 미리 세놓은 거 다 보여요."',{eunho:2},[E('a','...어떻게 알았어.'),E('b','맞아. 처음부터 "좋아한다"로 끝나게 골랐어. 너 앞에서 그 말 해보고 싶어서.')]),
+    op('"점은 안 믿어요."',{eunho:0},[E('n','그래? 아쉽다. 나는 믿고 싶었는데.'),N('비가 그칠 때까지, 루카는 조금 말이 없었다.')]))],
+ [bg('flowernight'),hide,N('문 닫은 꽃집 안. 루카가 시든 꽃들을 하나하나 정리하고 있었다.'),show('eunho','n'),
+  E('n','안 들어와도 돼. 오늘 장사는 끝났어.'),
+  E('sad','...다들 나보고 가볍대. 맞아, 일부러 그래.'),
+  E('sad','이 동네엔 여름에만 왔다 가는 사람이 많거든. 진심 보였다가 떠나가면 아프잖아. 꽃도 그래. 아무리 아껴도 결국 시들어.'),
+  Q(op('"저는 이사 온 거예요. 여름만 있다 가는 거 아니고."',{eunho:2},[E('a','...'),E('b','너는 진짜... 그런 말을 아무렇지 않게 하네.'),E('s','좋아. 그럼 나도 너한텐 안 시들어볼게.')]),
+    op('"가벼운 척, 솔직히 별로 안 어울려요."',{eunho:1},[E('s','하하, 독설가네. 근데 맞는 말이라 할 말이 없다.')]),
+    op('"...저도 언젠가 떠날지 모르죠."',{eunho:0},[E('sad','...그렇지. 다들 그러니까.'),N('루카는 웃었지만, 눈은 웃지 않았다.')]))]
+],
+seojin:[
+ [bg('light'),hide,N('마을 끝 등대 아래층은 작은 도서관이었다. 바퀴는 도서 회원증을 만들러 문을 열었다.'),show('seojin','n'),
+  W('n','...신청서 여기. 주소 쓰고, 서명.'),
+  N('안경 너머 은빛 눈동자가 바퀴를 잠깐 훑고는, 다시 책으로 돌아갔다. 왼쪽 눈썹엔 오래된 흉터.'),
+  B('(차갑다... 늑대라 그런가.)'),
+  Q(op('"이 동네에 대해 알 수 있는 책 있어요?"',{seojin:2},[W('n','...'),W('n','향토 자료는 3번 서가, 위에서 두 번째. 근데 그건 좀 오래됐어요.'),N('그는 서랍에서 손으로 그린 지도 한 장을 꺼냈다. 마을 구석구석에 작은 글씨로 메모가 빼곡했다.'),W('b','...이게 더 정확해요. 남는 거예요.')]),
+    op('"네, 감사합니다." (회원증만 받고 나간다)',{seojin:0},[N('문이 닫히기 직전, 누군가 의자에서 일어서는 소리가 들린 것 같았다.')]),
+    op('(카운터 위로 폴짝 올라가 앉는다)',{seojin:1},[W('a','...거기 앉는 데 아니에요.'),W('b','...그래도 내려오라고는 안 했어요.')])),
+  W('n','아, 잠깐. 이거.'),N('그가 내민 건 물고기 모양 책갈피였다.'),W('b','...신규 회원 선물이에요. 원래는 없는데.')],
+ [bg('storm rain'),hide,N('새 동네의 날씨는 아직 낯설었다. 갑작스러운 폭풍에 흠뻑 젖은 바퀴가 등대 문을 두드렸다.'),show('seojin','a'),
+  W('a','...! 들어와요, 빨리.'),
+  N('엘리엇은 아무 말 없이 커다란 수건으로 바퀴를 감쌌다. 손길이 생각보다 조심스러웠다.'),
+  W('n','이 마을은 바다 쪽 하늘이 검어지면 30분 안에 비 와요. ...다음부턴 기억해요.'),
+  W('n','폭풍 그칠 때까지 있어요. 심심하면... 책 읽어줄게요.'),
+  Q(op('"읽어주세요. 목소리 좋던데."',{seojin:2},[W('b','...'),N('엘리엇의 귀가 눈에 띄게 뒤로 젖혀졌다. 그날 밤 그는 같은 문단을 세 번 틀렸다.')]),
+    op('(수건째 엘리엇의 무릎 위로 올라간다)',{seojin:1},[W('a','...고양이들은 원래 이래요?'),W('b','...따뜻하니까, 봐줄게요.')]),
+    op('"괜찮아요, 비 그치면 갈게요."',{seojin:0},[W('n','...그래요.'),N('그는 책을 펼쳤지만, 한 장도 넘기지 않았다.')]))],
+ [bg('lightnight'),hide,N('등대 꼭대기. 엘리엇이 낡은 상자 하나를 바퀴에게 내밀었다.'),show('seojin','n'),
+  W('n','등대지기는 원래 편지를 많이 써요. 보낼 데 없는 편지.'),
+  W('b','...이건 당신이 이사 온 날부터 쓴 거예요. 받는 사람 이름은, 열어보면 알아요.'),
+  N('봉투마다 같은 이름이 적혀 있었다. 「바퀴에게」.'),
+  Q(op('"...왜 직접 말 안 했어요?"',{seojin:1},[W('sad','말은... 잘 못 해서. 이 흉터 생긴 뒤로, 다들 무서워했거든요.'),W('b','당신은 처음부터 안 무서워했죠.')]),
+    op('(편지 한 통을 소리 내어 읽는다)',{seojin:2},[W('a','자, 잠깐, 그건—'),N('「오늘 새로 온 까만 고양이가 카운터에 앉았다. 내려오라고 해야 했는데, 그러기 싫었다.」'),W('b','...그러니까 눈앞에서 읽지 말라고 했잖아요.')]),
+    op('"이사 와서 받은 첫 편지네요."',{seojin:2},[W('s','...그러네요. 처음으로, 제대로 배달됐어요.')]))]
+],
+taeo:[
+ [bg('harbor'),hide,N('새벽 항구 어시장. 냉장고를 채우러 처음 와본 바퀴는 왁자지껄한 흥정 소리에 귀를 납작 눕혔다.'),show('taeo','n'),
+  T('n','처음 보는 얼굴이네. 이사 왔나?'),
+  N('줄무늬 팔뚝에 밧줄을 감은 호랑이가 생선 상자를 쿵 내려놓았다. 낡은 선장 모자 아래로 송곳니 하나가 비죽 나와 있었다.'),
+  T('n','브루노다. 이 항구 배는 다 내 손 거쳐. 근데 너, 생선 고를 줄은 알고 온 거냐?'),
+  Q(op('"...잘 모르겠어요. 알려주실래요?"',{taeo:2},[T('s','하! 솔직해서 좋네.'),T('n','눈이 맑고, 아가미가 빨갛고, 눌렀을 때 탱탱한 놈. 이거면 이 시장에서 안 속는다.'),N('그는 투박한 손으로 제일 좋은 고등어 두 마리를 골라 바퀴 장바구니에 넣었다. 계산은 받지 않았다.')]),
+    op('"고양이한테 생선 고르는 법을 물어요?"',{taeo:1},[T('s','크하하! 그렇지, 내가 실례했다. 그럼 실력 좀 보자고.'),N('바퀴가 고른 생선을 보더니, 브루노는 말없이 엄지를 세웠다.')]),
+    op('"그냥 제일 비싼 걸로 주세요."',{taeo:0},[T('a','...비싼 게 좋은 게 아니야, 꼬마 아가씨.'),N('그는 투덜대면서도 더 싸고 더 싱싱한 걸로 바꿔 담아주었다.')]))],
+ [bg('boat'),hide,N('새벽 다섯 시. 브루노가 바퀴네 대문을 두드렸다.'),show('taeo','s'),
+  T('s','이 마을 진짜 얼굴은 바다에서 봐야 알아. 타라, 해 뜨는 거 보여줄게.'),
+  B('배... 요? 고양이한테 바다 위로 나가자고요?'),
+  T('n','걱정 마. 내 배는 30년 동안 한 번도 안 뒤집혔다. 너 하나쯤은 뭐.'),
+  Q(op('"...떨어지면 책임져요."',{taeo:2},[N('수평선 너머로 해가 떠오르자, 물결마을 전체가 금빛으로 물들었다. 바퀴의 하늘색 지붕까지.'),T('b','...봐. 이제 저기가 네 집이다. 바다에서 보면 다 이어져 있지.'),N('그는 흔들릴 때마다 말없이 바퀴의 어깨를 붙잡아주었다.')]),
+    op('(배 위에서 그물 정리를 거든다)',{taeo:1},[T('s','오, 손이 야무지네? 선원 해도 되겠다.'),T('n','...농담이야. 너는 선원 말고, 항구에서 기다려주는 쪽이 어울려.')]),
+    op('"전 그냥 부두에서 볼게요."',{taeo:0},[T('n','그래, 겁나면 할 수 없지.'),N('홀로 출항하는 배의 뒷모습이 어쩐지 조금 쓸쓸해 보였다.')]))],
+ [bg('harborEve'),hide,N('저녁 항구. 태풍 소식에 어부들이 배를 단단히 묶고 있었다.'),show('taeo','n'),
+  T('n','바퀴. 오늘 밤 바람 세다. 창문에 테이프 붙였냐? 너네 집 창문, 바다 쪽이잖아.'),
+  B('어떻게 알아요, 그걸?'),
+  T('a','...매일 아침 출항할 때 보이니까. 하늘색 지붕.'),
+  N('그제야 바퀴는 떠올렸다. 이사 온 뒤로 매일 아침 문 앞에 놓여 있던, 신문지에 싼 싱싱한 생선을.'),
+  Q(op('"문 앞 생선... 브루노 씨였어요?"',{taeo:2},[T('a','...들켰군.'),T('b','이사 와서 냉장고 텅 빈 거, 시장에서 장바구니 보고 알았다. 혼자 사는 고양이가 굶으면 안 되잖아.'),T('s','태풍 지나면 또 갖다 놓을 거다. 거절은 안 받아.')]),
+    op('"걱정 마세요, 저 혼자서도 잘해요."',{taeo:1},[T('s','그래, 알아. 새침한 꼬마 아가씨.'),T('n','그래도 무서우면 항구로 와. 여긴 밤새 불 켜져 있으니까.')]),
+    op('"선장님은 다들 그렇게 챙기세요?"',{taeo:0},[T('n','...이 항구 사람들은 다 그렇지.'),N('그는 모자를 푹 눌러썼다. 표정이 보이지 않았다.')]))]
+],
+doyun:[
+ [bg('cafe'),hide,N('이사 오고 일할 곳이 마땅치 않아 찾아간 바닷가 카페 「구름」. 문을 열자 커피 향과 함께 쨍그랑, 소리가 났다.'),show('doyun','b'),
+  D('b','아, 앗, 죄송해요! 어서 오세요...! 컵이 그냥... 손에서 미끄러져서...'),
+  N('줄무늬 꼬리를 바짝 세운 레서판다가, 귀까지 빨개진 채 바닥을 치우고 있었다.'),
+  D('n','저, 저는 노아예요. 혹시... 새로 이사 오신 분이죠? 할머니가 까만 고양이 이웃 생겼다고...'),
+  N('잠시 후 나온 라떼 위엔, 작은 고양이 얼굴이 그려져 있었다.'),
+  Q(op('"이 라떼아트 고양이... 혹시 저예요?"',{doyun:2},[D('b','...네. 까만 우유가 없어서 하얀 고양이가 됐지만요.'),D('s','그, 창가 자리 콘센트 있어요. 와이파이 비밀번호는... 영수증에 적어둘게요.')]),
+    op('"따뜻한 거 말고 아이스로 바꿔줄래요?"',{doyun:1},[D('sad','아, 고양이는 뜨거운 거 잘 못 드시죠... 바로 바꿔드릴게요!'),N('아이스 라떼 위에도, 기어이 고양이가 그려져 있었다.')]),
+    op('(말없이 받아서 구석 자리에 앉는다)',{doyun:0},[N('노아는 한참 동안 바퀴 쪽을 힐끔거리다가, 결국 아무 말도 못 하고 컵만 닦았다.')]))],
+ [bg('cafe'),show('doyun','s'),N('며칠째 「구름」에 출근하듯 오는 바퀴. 오늘 창가 자리엔 작은 팻말이 놓여 있었다. 「예약석」.'),
+  D('s','아, 그 자리... 바퀴 씨 자리예요. 제가 맘대로 예약해뒀어요. 햇볕 제일 잘 드는 데라서.'),
+  D('b','그리고 이거... 이 동네 단골 가게 리스트예요. 냅킨에 써서 좀 그렇지만...'),
+  N('냅킨엔 작은 글씨로 빼곡했다. 「붕어빵 - 3시 이후가 제일 바삭」 「세탁소 - 수요일 휴무」 「고양이 병원 - 원장님 친절함」.'),
+  Q(op('"이거, 이사 오고 받은 것 중에 제일 쓸모 있어요."',{doyun:2},[D('b','...정말요? 다행이다...'),N('노아의 줄무늬 꼬리가 기쁜 듯 살랑살랑 흔들렸다.'),D('s','다음엔... 같이 가볼래요? 붕어빵집. 3시 이후에.')]),
+    op('"예약석은 좀 부담스러운데요."',{doyun:0},[D('sad','아... 죄, 죄송해요. 치울게요.'),N('팻말을 치우는 손이 조금 떨렸다.')]),
+    op('"그럼 저도 단골 하나 추천해요. 여기, 「구름」."',{doyun:2},[D('a','...!'),D('b','그, 그건 반칙이에요... 저 오늘 컵 또 깨면 바퀴 씨 탓이에요.')]))],
+ [bg('cafeNight'),hide,N('마감 시간. 의자를 정리하던 노아가 바퀴 앞에 따뜻한 우유 한 잔을 놓았다.'),show('doyun','n'),
+  D('n','사실 저도... 2년 전에 이 마을로 이사 왔어요. 아무도 몰라서, 처음 몇 달은 진짜 외로웠어요.'),
+  D('sad','그때 이 카페가 저한테 "단골 자리"가 돼줬거든요. 그래서... 바퀴 씨한테도 그런 곳이 되고 싶었어요.'),
+  D('b','...아, 카페 말고. 제가요.'),
+  Q(op('"이미 됐어요. 이 동네에서 제일 먼저."',{doyun:2},[D('a','...!'),D('b','그런 말 하면... 저 진짜 오늘 밤 못 자요.'),N('노아의 꼬리가 바퀴의 꼬리 옆으로 살며시 다가왔다.')]),
+    op('"그래서 매일 고양이 라떼를 그렸구나."',{doyun:1},[D('s','네... 언젠가 까만 고양이 그리는 법 연구하려고요.')]),
+    op('"저는 혼자가 더 편해요."',{doyun:0},[D('sad','아... 그렇죠. 고양이니까.'),N('노아는 웃으며 컵을 닦았지만, 같은 컵을 세 번 닦았다.')]))]
+]
+};
+
+const FEST=[bg('festival'),hide,N('여름의 마지막 날 밤. 물결마을 하늘에 첫 불꽃이 올랐다.'),N('이사 온 지 한 달. 낯설기만 하던 골목들이, 이제는 눈 감고도 걸을 수 있을 만큼 익숙해졌다.')];
+const END={
+ haru:{title:'3미터 앞의 고백',lines:[N('불꽃이 터지기 직전, 누군가 모래사장을 가로질러 달려왔다. 이번엔 정확히 3미터 앞에서 멈춰서.'),show('haru','s'),
+  H('s','바퀴! 찾았다! 축제 내내 찾아다녔어!'),H('b','있잖아, 나... 말 돌리는 거 못 하니까 그냥 말할게.'),H('b','좋아해! 엄청! 바다보다! 간식보다! 산책보다!! 옆집 말고, 옆자리 하고 싶어!'),
+  N('펑— 하늘 가득 불꽃이 피었다. 맥스의 꼬리는 불꽃보다 바쁘게 흔들리고 있었다.'),B('...알았으니까 꼬리 좀 진정시켜. 모래 튀잖아.'),H('s','헤헤. 그 말은... 좋다는 거지?'),N('바퀴는 대답 대신, 맥스의 어깨에 이마를 콩 박았다. 고양이식 "응"이었다.')],
+  desc:'해맑은 옆집 시바견의 직진 고백. 이제 담장 너머가 아니라 바로 옆에서 꼬리 바람이 분다.'},
+ leo:{title:'사자가 고개를 숙인 밤',lines:[N('축제 인파 사이로, 유난히 빛나는 갈기가 바퀴 앞에 섰다.'),show('leo','n'),
+  L('n','호텔 최상층 테라스를 통째로 비워뒀다. 불꽃이 제일 잘 보이는 곳이지. 네 집 지붕도 보이고.'),B('혼자 보시면 되겠네요.'),L('a','...너랑 보려고 비운 거다. 눈치가 없는 건지, 일부러 그러는 건지.'),
+  L('b','바퀴. 원하는 건 다 가져봤지만, 갖고 싶다고 말해본 건 처음이다.'),L('b','세입자 말고... 내 옆에 살아. ...부탁이다.'),
+  N('펑— 불꽃이 금빛 갈기 위로 쏟아졌다. 오만한 사자가 처음으로 고개를 숙이고 있었다.'),B('...창문은 계속 직접 고쳐주시는 거죠.'),L('s','평생.')],
+  desc:'오만한 건물주의 처음이자 마지막 부탁. 골든 메인의 최상층 테라스는 이제 바퀴 전용석.'},
+ eunho:{title:'시들지 않는 여우비',lines:[N('불꽃축제의 밤, 루카는 꽃다발 대신 작은 화분 하나를 들고 나타났다.'),show('eunho','n'),
+  E('n','캣닢. 약속했잖아, 너 전용.'),E('b','화분으로 준 데엔 이유가 있어. 꽃다발은 시들지만 이건 네 집에서 계속 자라니까. 너처럼, 이 동네에 뿌리 내리고.'),E('b','바퀴. 이번엔 꽃잎 점 같은 거 안 칠게. 결과 조작도 안 하고.'),E('b','좋아해. 진심으로. ...가볍게 들리면, 백 번 다시 말할게.'),
+  N('펑— 불꽃 아래, 여우의 꼬리가 바퀴의 꼬리를 살며시 감쌌다.'),B('...백 번은 너무 많고. 매일 한 번이면 돼요.'),E('s','그럼 평생 해야겠네.')],
+  desc:'능글맞은 여우가 처음 보여준 진심. 바퀴네 창가엔 바퀴 전용 캣닢 화분이 자란다.'},
+ seojin:{title:'보내지 못한 편지의 답장',lines:[N('축제의 소란에서 조금 떨어진 방파제 끝. 엘리엇이 등대 불빛을 등지고 서 있었다.'),show('seojin','n'),
+  W('n','...사람 많은 데는 별로라서. 여기서도 불꽃 잘 보여요. 지도에도 표시해뒀었는데, 봤어요?'),W('b','편지에 못 쓴 말이 하나 있어요. 그건 직접 해야 할 것 같아서.'),W('b','바퀴. 좋아해요. ...여름이 끝나도, 계속.'),
+  N('펑— 불꽃이 은빛 눈동자에 비쳤다. 무뚝뚝한 늑대의 꼬리가 아주 조금, 흔들렸다.'),B('답장은... 직접 할게요. 매일.'),W('s','...기다릴게요. 등대는 원래, 기다리는 곳이니까.')],
+  desc:'말 대신 편지를 쓰던 늑대의 첫 고백. 등대 도서관 3번 서가엔 이제 두 사람의 편지함이 있다.'},
+ taeo:{title:'항구에 돌아올 이유',lines:[N('불꽃이 오르기 전, 항구 끝에 등불을 단 작은 배 한 척이 바퀴를 기다리고 있었다.'),show('taeo','n'),
+  T('n','타라. 불꽃은 바다 위에서 봐야 제맛이다.'),N('잔잔한 밤바다 위로 배가 미끄러졌다. 브루노는 한참 키만 잡다가, 모자를 벗었다.'),
+  T('b','30년 동안 바다에 나갔다 돌아올 때마다, 항구엔 아무도 없었다.'),T('b','근데 요즘은 하늘색 지붕이 보이면... 이상하게 빨리 돌아가고 싶어지더라.'),T('b','바퀴. 내가 돌아올 이유가 돼줘.'),
+  N('펑— 불꽃이 바다에 그대로 비쳐, 하늘과 물 위에서 두 번씩 피어났다.'),B('...생선은 계속 문 앞에 두는 거죠.'),T('s','거절은 안 받는다고 했잖아. 평생.')],
+  desc:'무뚝뚝한 호랑이 선장의 고백. 매일 아침, 출항하는 배가 하늘색 지붕을 향해 뱃고동을 울린다.'},
+ doyun:{title:'단골 자리의 주인',lines:[N('축제 한가운데, 노아가 양손에 컵 두 개를 들고 인파를 헤치며 다가왔다. 다행히, 한 방울도 흘리지 않았다.'),show('doyun','b'),
+  D('b','바, 바퀴 씨! 축제 한정 메뉴예요. 이거... 드디어 성공했어요.'),N('컵 뚜껑을 열자, 코코아 거품 위에 까만 고양이가 그려져 있었다. 이마엔 하얀 잔털까지.'),
+  D('b','저, 저는 말 잘 못 하니까... 연습한 대로 할게요.'),D('b','바퀴 씨가 이 마을에서 처음 정한 단골이 「구름」이었으면 좋겠다고 생각했는데... 이젠 제가 됐으면 좋겠어요. 좋아해요.'),
+  N('펑— 불꽃이 터지자, 노아의 줄무늬 꼬리가 바퀴의 까만 꼬리에 살며시 감겼다.'),B('...예약석, 평생으로 해줘요.'),D('s','네...! 영구 예약이에요.')],
+  desc:'수줍은 레서판다 바리스타의 서툰 고백. 「구름」 창가의 예약석 팻말엔 이제 「바퀴 전용」이라고 적혀 있다.'},
+ solo:{title:'하늘색 이불 위에서',lines:[show('baekwi','sad'),N('불꽃축제의 밤. 바퀴는 방파제 위에 혼자 앉아 하늘을 올려다보았다.'),N('이사 온 지 한 달. 동네엔 꽤 익숙해졌지만, 아직 누구에게도 마음을 다 열지는 못한 것 같다.'),B('...뭐, 괜찮아. 고양이는 원래 혼자서도 잘 지내니까.'),N('펑— 불꽃이 터질 때마다, 멀리서 익숙한 목소리들이 웃는 소리가 들려왔다.'),N('집으로 돌아온 바퀴는 하늘색 이불 위에 동그랗게 몸을 말았다. 선풍기 바람이 부드럽게 털을 쓸었다.'),B('다음 여름엔... 이 동네 누군가랑 불꽃을 볼 수 있을까.')],
+  desc:'새 동네엔 적응했지만, 아직 마음은 열지 못한 여름. 힌트: 한 사람에게 마음을 모아, 좋은 대답을 골라보세요.'}
+};
+
+/* ---------- 엔진 ---------- */
+const DAYS=7;
+let st,q=[],qi=0,onEnd=null,typing=false,full='',tmr=null,busy=false;
+function reset(){st={day:1,aff:{},seen:{}};IDS.forEach(i=>{st.aff[i]=0;st.seen[i]=0})}
+function ovs(id){document.querySelectorAll('.ov').forEach(o=>o.classList.toggle('show',o.id===id));$('#daycard').style.display=id==='daycard'?'grid':'none'}
+function run(lines,cb){q=lines.slice();qi=0;onEnd=cb;ovs(null);$('#box').style.display='block';next()}
+function next(){
+ if(qi>=q.length){$('#box').style.display='none';const c=onEnd;onEnd=null;c&&c();return}
+ const l=q[qi++];
+ if(l.bg){setBg(l.bg);return next()}
+ if('show'in l){setChar(l.show,l.e);return next()}
+ if(l.choice)return showChoice(l.choice);
+ say(l);
+}
+let curChar=null,curE=null;
+function setChar(id,e='n'){
+ const c=$('#char');
+ if(!id){c.classList.remove('on');curChar=null;return}
+ if(id!==curChar)c.innerHTML=`<img class="bl" src="${IMG(id)}.jpg" alt=""><img class="fg" src="${IMG(id)}.jpg" alt="${NM(id)}">`;
+ if(e!==curE||id!==curChar){c.classList.remove('e-n','e-s','e-b','e-a','e-sad');void c.offsetWidth;c.classList.add('e-'+(e||'n'))}
+ curChar=id;curE=e;c.classList.add('on');
+}
+function say(l){
+ const box=$('#box'),nm=$('#name');
+ box.className='';nm.style.display='none';$('#char').classList.remove('dim');
+ if(l.who&&CH[l.who]){setChar(l.who,l.e);nm.textContent=CH[l.who].name;nm.style.background=CH[l.who].color;nm.style.display='block'}
+ else if(l.who==='me'){box.className='me';nm.textContent='바퀴';nm.style.background='#2b1c3d';nm.style.display='block';if(curChar!=='baekwi')$('#char').classList.add('dim')}
+ else if(l.who){if(NPCS[l.who])setChar(NPCS[l.who],l.e);nm.textContent=l.who;nm.style.background='#7a5fa8';nm.style.display='block'}
+ else box.className='nar';
+ full=l.t;let i=0;const t=$('#text');t.textContent='';typing=true;$('#more').style.visibility='hidden';
+ clearInterval(tmr);tmr=setInterval(()=>{i++;t.textContent=full.slice(0,i);if(i>=full.length)done()},24);
+}
+function done(){clearInterval(tmr);typing=false;$('#text').textContent=full;$('#more').style.visibility='visible'}
+function advance(){if(busy)return;if(typing)done();else next()}
+function showChoice(cs){
+ const box=$('#choices');busy=true;
+ box.innerHTML=cs.map((c,i)=>`<button data-i="${i}">${c.t}</button>`).join('');box.style.display='flex';
+ box.querySelector('button').focus();
+ box.onclick=ev=>{const b=ev.target.closest('button');if(!b)return;const c=cs[+b.dataset.i];
+  box.style.display='none';box.onclick=null;busy=false;addAff(c.a,true);
+  q=q.slice(0,qi).concat(c.r||[],q.slice(qi));next()};
+}
+function addAff(a,pop){for(const k in a){st.aff[k]+=a[k];if(pop&&a[k]>0){const d=document.createElement('div');d.className='heartpop';d.textContent='♥'.repeat(a[k])+' +'+a[k];$('#stage').appendChild(d);setTimeout(()=>d.remove(),1400)}}}
+function hearts(v){const n=Math.min(5,Math.round(v/9*5));return'<span class="hearts">'+'♥'.repeat(n)+'<i>'+'♥'.repeat(5-n)+'</i></span>'}
+
+function dayCard(cb){$('#dcT').textContent='DAY '+st.day;$('#dcS').textContent=st.day<=DAYS?'물결마을의 '+st.day+'번째 아침':'';ovs('daycard');$('#dayTag').textContent='DAY '+st.day;setTimeout(cb,1300)}
+function showMap(){
+ $('#mapTitle').textContent='DAY '+st.day+' / '+DAYS;
+ $('#mapCards').innerHTML=IDS.map(id=>{const c=CH[id],off=st.seen[id]>=3;
+  return`<button class="card" style="--c:${c.color}" data-id="${id}" ${off?'disabled':''}><div class="pic">${portrait(id,'n')}</div><h3>${c.name}</h3><div class="sp">${c.sp}</div><div class="loc">${c.loc}</div><span class="tag">${off?'오늘은 마주칠 일이 없을 것 같다':c.tag}</span><br>${hearts(st.aff[id])}</button>`}).join('');
+ ovs('map');
+}
+$('#mapCards').onclick=e=>{const b=e.target.closest('.card');if(!b||b.disabled)return;const id=b.dataset.id;st.seen[id]++;addAff({[id]:1});run(EV[id][st.seen[id]-1],endDay)};
+function endDay(){st.day++;if(st.day>DAYS){$('#dayTag').textContent='마지막 밤';run(FEST,finale)}else dayCard(showMap)}
+function finale(){
+ let best=null,bv=-1;for(const id of IDS)if(st.aff[id]>bv){bv=st.aff[id];best=id}
+ const key=bv>=7?best:'solo';
+ run(END[key].lines,()=>ending(key));
+}
+function loadColl(){try{return JSON.parse(localStorage.getItem('baekwi_endings')||'[]')}catch(e){return[]}}
+function saveColl(k){const c=loadColl();if(!c.includes(k))c.push(k);try{localStorage.setItem('baekwi_endings',JSON.stringify(c))}catch(e){}}
+function ending(k){
+ saveColl(k);setChar(null);
+ const e=END[k],solo=k==='solo';
+ let fh='';for(let i=0;i<10;i++)fh+=`<span class="fh" style="left:${Math.random()*100}%;bottom:${Math.random()*30}%;animation-delay:${Math.random()*4}s">♥</span>`;
+ $('#ending').innerHTML=`<div class="cg ${solo?'solo':''}">${fh}${solo?'':`<div class="guy">${portrait(k)}</div>`}${solo?`<div class="guy"><img src="baekwi_char.jpg" alt="바퀴"></div><img src="baekwi.jpg" alt="진짜 바퀴">`:`<img src="baekwi_face.jpg" alt="바퀴">`}</div><p class="lbl">${solo?'솔로 엔딩':CH[k].name+' 엔딩'}</p><h2>${e.title}</h2><p>${e.desc}</p><button class="btn" id="againBtn">처음으로</button>`;
+ ovs('ending');$('#againBtn').onclick=toTitle;
+}
+function toTitle(){
+ clearInterval(fwTimer);$('#fx').innerHTML='';$('#fx').className='';setChar(null);$('#box').style.display='none';
+ setBg('beach');
+ const c=loadColl();
+ $('#coll').innerHTML='엔딩 수집 '+c.length+'/'+(IDS.length+1)+'<br>'+[...IDS,'solo'].map(k=>`<b class="${c.includes(k)?'got':''}">${c.includes(k)?(k==='solo'?'솔로':CH[k].name):'???'}</b>`).join('');
+ ovs('title');
+}
+$('#lineup').innerHTML=IDS.map(id=>`<div>${portrait(id,'s')}</div>`).join('');
+$('#castCards').innerHTML=`<div class="card" style="--c:#2b1c3d"><div class="pic"><img src="baekwi_char.jpg" alt="바퀴"></div><h3>바퀴 <span class="sp">검은 고양이 · 주인공</span></h3><div class="loc">언덕 위 하늘색 지붕 집</div><span class="tag">새침한 새내기 주민</span><p>도시 생활에 지쳐 바닷가 마을로 충동 이사 온 까만 고양이. 낯선 동네엔 관심 없는 척 고개를 돌리지만, 꼬리는 늘 솔직하다. 이마의 하얀 잔털이 트레이드마크.</p></div>`+IDS.map(id=>{const c=CH[id];return`<div class="card" style="--c:${c.color}"><div class="pic">${portrait(id,'s')}</div><h3>${c.name} <span class="sp">${c.sp}</span></h3><div class="loc">${c.loc}</div><span class="tag">${c.tag}</span><p>${c.bio}</p></div>`}).join('')+`<div class="card" style="--c:#7a5fa8"><div class="pic"><img src="turtle.jpg" alt="거북 할머니"></div><h3>거북 할머니 <span class="sp">바다거북 · 이웃</span></h3><div class="loc">물결마을 우체국</div><span class="tag">우체국장 겸 동네 반장</span><p>마을 소식은 전부 할머니의 도장을 거쳐 간다. 새 이웃 바퀴를 제일 먼저 반겨주고, 은근히 중매에 진심이다.</p></div>`;
+$('#startBtn').onclick=()=>{reset();$('#dayTag').textContent='프롤로그';run(PRO,()=>dayCard(showMap))};
+$('#castBtn').onclick=()=>ovs('cast');
+$('#castBack').onclick=()=>ovs('title');
+$('#box').onclick=advance;
+document.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&$('#box').style.display==='block'&&!busy){e.preventDefault();advance()}});
+$('#loveBtn').onclick=()=>{const p=$('#lovePanel');if(!st){return}p.innerHTML=IDS.map(id=>`<div><span>${CH[id].name}</span>${hearts(st.aff[id])}</div>`).join('');p.classList.toggle('show')};
+$('#lovePanel').onclick=()=>$('#lovePanel').classList.remove('show');
+reset();toTitle();
+}
+</script>
+</body>
+</html>
